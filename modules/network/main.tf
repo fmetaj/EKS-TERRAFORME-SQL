@@ -69,3 +69,52 @@ resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
 }
+
+
+#krijim elastik ip qe lidhet me NAT gateway per ti dhene akses ne internet subnets private.
+
+resource "aws_eip" "nat" {
+  count = length(var.public_subnets)      #krijion nje elastic per cdo subnet ID ne listen e public_subnets
+  
+
+}
+
+
+resource "aws_nat_gateway" "nat" {
+  count         = 1
+  allocation_id = aws_eip.nat[0].id
+
+
+  subnet_id     = aws_subnet.public[0].id
+
+
+  tags = {
+Name = "${var.project_name}-natgw-1"
+  }
+}
+
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+ tags = {
+  Name = "${var.project_name}-private-rt"
+ }
+}
+
+resource "aws_route_table_association" "private" {
+
+  count          = length(var.private_subnets)
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
+
+}
+
+resource "aws_route" "private_nat" {
+  
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.nat[0].id
+
+ 
+}

@@ -19,8 +19,8 @@ module "network" {
 
 
   azs = [
-    "eu-central-1a",
-    "eu-central-1b"
+    "us-east-1a",
+    "us-east-1b"
   ]
 }
 
